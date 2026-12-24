@@ -1,975 +1,491 @@
 <!DOCTYPE html>
-<html lang="en" class="light">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RepurposeAI — Turn Long-Form Content into Viral Social Posts</title>
-  <!-- Load Google Font: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Load Tailwind CSS -->
+  <title>RepurposeAI — Turn Long-Form Content Into Social Posts</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#eef2ff',
-              100: '#e0e7ff',
-              500: '#6366f1',
-              600: '#4f46e5',
-              700: '#4338ca',
-            }
-          }
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
         }
       }
-    };
+    }
   </script>
-  <style>
-    /* Smooth custom scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.35);
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: rgba(148, 163, 184, 0.55);
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .animate-fade-in {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes pulse-subtle {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-    .animate-pulse-subtle {
-      animation: pulse-subtle 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
-<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors">
 
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <!-- Brand Logo & Badge -->
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center shadow-sm shadow-indigo-500/20 text-white shrink-0">
-          <!-- Inline SVG Logo Mark -->
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Repurpose<span class="text-indigo-600 dark:text-indigo-400">AI</span></span>
-          <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:text-indigo-300 dark:border-indigo-500/30">
-            Pro Demo
-          </span>
-        </div>
+        <span class="font-bold text-lg tracking-tight">Repurpose<span class="text-indigo-500">AI</span></span>
+        <span class="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Beta</span>
       </div>
 
-      <!-- Right Navigation Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Pricing Modal Trigger -->
-        <button id="openPricingBtn" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          Pricing
-        </button>
-
-        <!-- History Drawer Trigger -->
-        <button id="openHistoryBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M12 7v5l4 2" />
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button id="openPricingBtn" class="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">Pricing</button>
+        <button id="openHistoryBtn" class="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span class="hidden sm:inline">History</span>
-          <span id="historyCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200">0</span>
+          <span>History</span>
+          <span id="historyCount" class="text-xs px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0</span>
         </button>
-
-        <!-- Light/Dark Theme Toggle -->
-        <button id="themeToggleBtn" aria-label="Toggle dark mode" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-          <!-- Sun icon (shown in dark mode) -->
-          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+        <button id="themeToggleBtn" aria-label="Toggle theme" class="p-2 rounded-lg text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
           </svg>
-          <!-- Moon icon (shown in light mode) -->
-          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
           </svg>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-    <!-- Subtle Workspace Intro Banner -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div>
-        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Content Repurposing Studio</h1>
-        <p class="text-sm text-slate-500 dark:text-slate-400">Paste any blog post, newsletter, transcript, or rough notes and transform it into ready-to-publish social posts.</p>
-      </div>
-      <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-full self-start sm:self-auto">
-        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-        Powered by Gemini AI
-      </div>
-    </div>
+  <!-- Main Split-Pane Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- Split Two-Column SaaS Layout -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LEFT COLUMN: Input Panel -->
-      <section class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Source Content</h2>
-          <button id="sampleContentBtn" type="button" class="inline-flex items-center gap-1.5 text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 px-2.5 py-1 rounded-lg transition-colors">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12" /><path d="m8 11 4 4 4-4" /><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4" />
-            </svg>
-            Try Sample Content
-          </button>
-        </div>
-
-        <!-- Optional Title / Topic -->
+    <!-- Left Input Panel -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col gap-4">
         <div>
-          <label for="contentTitle" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-            Content Title / Topic <span class="text-slate-400 font-normal">(optional)</span>
-          </label>
-          <input id="contentTitle" type="text" placeholder="e.g., How we grew our micro-SaaS to $5k MRR"
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" />
+          <label for="titleInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Content Title / Topic (optional)</label>
+          <input id="titleInput" type="text" placeholder="e.g., Why Most Micro-SaaS Products Stall at $500 MRR"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
 
-        <!-- Main Source Textarea -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label for="sourceContent" class="block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Long-Form Content <span class="text-rose-500">*</span>
-            </label>
-            <span id="sourceWordCount" class="text-[11px] text-slate-400">0 words</span>
+            <label for="sourceInput" class="text-xs font-semibold text-slate-600 dark:text-slate-400">Long-Form Content *</label>
+            <div class="flex items-center gap-3">
+              <button id="sampleBtn" type="button" class="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline">Try Sample Content</button>
+              <span id="inputWordCount" class="text-xs text-slate-400">0 words</span>
+            </div>
           </div>
-          <textarea id="sourceContent" rows="8" placeholder="Paste your blog post, newsletter, YouTube transcript, or rough bullet-point notes here..."
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all resize-y leading-relaxed"></textarea>
+          <textarea id="sourceInput" rows="10" placeholder="Paste your blog post, newsletter, video transcript, or rough notes here..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
         </div>
 
-        <!-- Tone & Audience Row -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label for="toneSelect" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Voice & Tone</label>
+            <label for="toneSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Voice &amp; Tone</label>
             <select id="toneSelect"
-              class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all">
-              <option value="Professional">Professional</option>
-              <option value="Casual & Witty">Casual & Witty</option>
-              <option value="Bold & Contrarian">Bold & Contrarian</option>
-              <option value="Educational">Educational</option>
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Professional & Insightful">Professional &amp; Insightful</option>
+              <option value="Bold & Contrarian">Bold &amp; Contrarian</option>
+              <option value="Casual & Conversational">Casual &amp; Conversational</option>
+              <option value="Educational & Step-by-Step">Educational &amp; Step-by-Step</option>
             </select>
           </div>
           <div>
-            <label for="audienceInput" class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">Target Audience</label>
-            <input id="audienceInput" type="text" placeholder="e.g., SaaS founders"
-              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 transition-all" />
+            <label for="audienceInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1.5">Target Audience</label>
+            <input id="audienceInput" type="text" placeholder="e.g., Indie hackers and SaaS founders"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
         </div>
 
-        <!-- Output Format Checkboxes -->
         <div>
-          <span class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-2">Output Formats</span>
+          <span class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-2">Output Formats</span>
           <div class="grid grid-cols-2 gap-2.5">
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-950/50 hover:border-indigo-300 dark:hover:border-indigo-500/50 cursor-pointer transition-colors">
-              <input type="checkbox" value="linkedin" class="format-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600" checked />
-              <span class="text-xs font-medium text-slate-700 dark:text-slate-200">LinkedIn Post</span>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer hover:border-indigo-500/50 transition">
+              <input type="checkbox" value="linkedin" class="format-checkbox accent-indigo-600 w-4 h-4 rounded" checked />
+              <span class="text-xs font-medium">LinkedIn Post</span>
             </label>
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-950/50 hover:border-indigo-300 dark:hover:border-indigo-500/50 cursor-pointer transition-colors">
-              <input type="checkbox" value="twitter" class="format-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600" checked />
-              <span class="text-xs font-medium text-slate-700 dark:text-slate-200">X / Twitter Thread</span>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer hover:border-indigo-500/50 transition">
+              <input type="checkbox" value="x_thread" class="format-checkbox accent-indigo-600 w-4 h-4 rounded" checked />
+              <span class="text-xs font-medium">X / Twitter Thread</span>
             </label>
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-950/50 hover:border-indigo-300 dark:hover:border-indigo-500/50 cursor-pointer transition-colors">
-              <input type="checkbox" value="newsletter" class="format-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600" checked />
-              <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Newsletter Blurb</span>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer hover:border-indigo-500/50 transition">
+              <input type="checkbox" value="newsletter" class="format-checkbox accent-indigo-600 w-4 h-4 rounded" checked />
+              <span class="text-xs font-medium">Newsletter Blurb</span>
             </label>
-            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-slate-950/50 hover:border-indigo-300 dark:hover:border-indigo-500/50 cursor-pointer transition-colors">
-              <input type="checkbox" value="video" class="format-checkbox w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 border-slate-300 dark:border-slate-600" checked />
-              <span class="text-xs font-medium text-slate-700 dark:text-slate-200">Short Video Script</span>
+            <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 cursor-pointer hover:border-indigo-500/50 transition">
+              <input type="checkbox" value="video_script" class="format-checkbox accent-indigo-600 w-4 h-4 rounded" checked />
+              <span class="text-xs font-medium">Short Video Script</span>
             </label>
           </div>
         </div>
 
-        <!-- Inline Error Banner -->
-        <div id="errorBanner" class="hidden p-3 rounded-xl bg-rose-50 dark:bg-rose-500/10 border border-rose-200 dark:border-rose-500/30 text-xs text-rose-700 dark:text-rose-300"></div>
+        <div id="errorBox" class="hidden rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 px-3.5 py-2.5 text-xs"></div>
 
-        <!-- Primary Generate Button -->
-        <button id="generateBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm shadow-indigo-600/20 flex items-center justify-center gap-2 transition-all">
-          <svg id="generateIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-          </svg>
-          <svg id="generateSpinner" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+        <button id="generateBtn" type="button"
+          class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
           </svg>
           <span id="generateBtnText">Generate Content</span>
         </button>
-      </section>
+      </div>
+    </section>
 
-      <!-- RIGHT COLUMN: Output Panel -->
-      <section class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col min-h-[540px] overflow-hidden">
-        <!-- Tab Bar -->
-        <div class="border-b border-slate-200 dark:border-slate-800 px-4 sm:px-5 pt-3 flex items-center gap-1 overflow-x-auto" role="tablist">
-          <button type="button" data-tab="linkedin" class="output-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap transition-colors">
-            LinkedIn
-          </button>
-          <button type="button" data-tab="twitter" class="output-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors">
-            X Thread
-          </button>
-          <button type="button" data-tab="newsletter" class="output-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors">
-            Newsletter
-          </button>
-          <button type="button" data-tab="video" class="output-tab px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition-colors">
-            Video Script
-          </button>
+    <!-- Right Output Panel -->
+    <section class="lg:col-span-7 flex flex-col">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex-1 flex flex-col min-h-[520px]">
+
+        <!-- Empty State -->
+        <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center px-6 py-12">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+            </svg>
+          </div>
+          <h2 class="text-base font-semibold mb-1.5">Your repurposed posts will appear here</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
+            Paste your content on the left—or click
+            <button id="emptySampleBtn" type="button" class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline">Try Sample Content</button>—and hit Generate Content.
+          </p>
         </div>
 
-        <!-- Output Content Body -->
-        <div class="flex-1 p-5 sm:p-6 flex flex-col">
-          <!-- Empty State -->
-          <div id="emptyState" class="flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
-            <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
-              </svg>
-            </div>
-            <h3 class="text-base font-semibold text-slate-900 dark:text-white mb-1">Your repurposed posts will appear here</h3>
-            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm">
-              Paste your content on the left—or click <span class="font-medium text-indigo-600 dark:text-indigo-400">Try Sample Content</span>—and hit Generate Content.
-            </p>
+        <!-- Results State -->
+        <div id="resultsContainer" class="hidden flex-1 flex flex-col gap-4">
+          <div id="formatTabs" class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3"></div>
+
+          <div class="flex-1 flex flex-col">
+            <textarea id="outputTextarea"
+              class="w-full flex-1 min-h-[340px] rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
           </div>
 
-          <!-- Loading Skeleton State -->
-          <div id="loadingState" class="hidden flex-1 flex-col justify-center space-y-4 py-6">
-            <div class="flex items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-400">
-              <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-              </svg>
-              Crafting platform-optimized content with Gemini AI...
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <span id="outputStats" class="text-xs text-slate-500 dark:text-slate-400">0 words · 0 characters</span>
+            <div class="flex items-center gap-2">
+              <button id="regenerateSingleBtn" type="button"
+                class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                Regenerate This Format
+              </button>
+              <button id="copyBtn" type="button"
+                class="px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+                Copy to Clipboard
+              </button>
             </div>
-            <div class="space-y-3 animate-pulse-subtle">
-              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-md w-3/4"></div>
-              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-md w-full"></div>
-              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-md w-5/6"></div>
-              <div class="h-4 bg-slate-200 dark:bg-slate-800 rounded-md w-2/3"></div>
-              <div class="h-24 bg-slate-100 dark:bg-slate-800/60 rounded-xl w-full mt-4"></div>
-            </div>
-          </div>
-
-          <!-- Active Output Editor Card -->
-          <div id="outputCard" class="hidden flex-1 flex-col animate-fade-in">
-            <!-- Toolbar -->
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-              <div class="flex items-center gap-2">
-                <span id="activeFormatLabel" class="text-sm font-semibold text-slate-900 dark:text-white">LinkedIn Post</span>
-                <span class="text-slate-300 dark:text-slate-700">|</span>
-                <span id="outputStats" class="text-xs text-slate-500 dark:text-slate-400">0 words • 0 chars</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <button id="regenerateSingleBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-colors">
-                  <svg id="regenIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                    <path d="M3 3v5h5" />
-                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-                    <path d="M16 16h5v5" />
-                  </svg>
-                  Regenerate This Format
-                </button>
-                <button id="copyBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 transition-colors">
-                  <svg id="copyIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-                  </svg>
-                  <span id="copyBtnText">Copy to Clipboard</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Inline Editable Output Textarea -->
-            <textarea id="outputEditor" class="flex-1 w-full min-h-[340px] p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm text-slate-800 dark:text-slate-100 leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500 resize-y font-sans" placeholder="Click 'Generate Content' or 'Regenerate This Format' to create this format."></textarea>
-
-            <p class="mt-2.5 text-[11px] text-slate-400 dark:text-slate-500 flex items-center justify-between">
-              <span>Tip: You can edit this text directly inline before copying.</span>
-              <span id="lastSavedHint" class="hidden text-emerald-600 dark:text-emerald-400">Saved to history</span>
-            </p>
           </div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </main>
 
-  <!-- History Drawer / Sidebar Overlay -->
-  <div id="historyDrawerOverlay" class="fixed inset-0 z-40 hidden">
-    <div id="historyBackdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-xs"></div>
-    <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col">
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-4 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span>© 2026 RepurposeAI. All rights reserved.</span>
+      <div class="flex items-center gap-4">
+        <a href="/privacy.html" class="hover:text-indigo-500 transition">Privacy Policy</a>
+        <a href="/terms.html" class="hover:text-indigo-500 transition">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- History Drawer -->
+  <div id="historyDrawer" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 h-full border-l border-slate-200 dark:border-slate-800 flex flex-col shadow-xl">
       <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-        <div>
-          <h2 class="text-base font-bold text-slate-900 dark:text-white">Generation History</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Stored locally in your browser</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="clearHistoryBtn" class="text-xs font-medium text-rose-600 hover:text-rose-700 dark:text-rose-400 px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors">
-            Clear All
-          </button>
-          <button id="closeHistoryBtn" aria-label="Close history" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
-            </svg>
-          </button>
-        </div>
+        <h3 class="font-semibold text-base">Generation History</h3>
+        <button id="closeHistoryBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xl leading-none">&times;</button>
       </div>
-      <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3">
-        <!-- History items injected via JS -->
+      <div id="historyList" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+        <button id="clearHistoryBtn" class="w-full py-2 rounded-lg border border-rose-500/30 text-rose-500 text-xs font-medium hover:bg-rose-500/10 transition">Clear All History</button>
       </div>
-    </aside>
+    </div>
   </div>
 
-  <!-- Pricing Modal (Pitch-Ready for Microns.io) -->
-  <div id="pricingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="pricingBackdrop" class="absolute inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
-    <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 animate-fade-in">
-      <button id="closePricingBtn" aria-label="Close pricing" class="absolute top-4 right-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:text-white dark:hover:bg-slate-800 transition-colors">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 6 6 18" /><path d="m6 6 12 12" />
-        </svg>
-      </button>
-
-      <div class="text-center mb-6">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300 mb-2">
-          Simple Micro-SaaS Pricing
-        </span>
-        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Scale your content without the team</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Predictable monthly plans designed for solo creators and growing teams.</p>
-      </div>
+  <!-- Pricing Modal -->
+  <div id="pricingModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-6 shadow-xl relative">
+      <button id="closePricingBtn" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-white text-2xl leading-none">&times;</button>
+      <h3 class="text-xl font-bold mb-1">Simple, creator-friendly pricing</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Upgrade anytime to unlock higher monthly generation limits.</p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- Starter Tier -->
-        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col">
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Starter</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">For solo founders & indie hackers</p>
-          <div class="my-4">
-            <span class="text-3xl font-extrabold text-slate-900 dark:text-white">$19</span>
-            <span class="text-sm text-slate-500 dark:text-slate-400">/mo</span>
-          </div>
-          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300 flex-1 mb-5">
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              30 repurpose sessions / month
-            </li>
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              All 4 output formats included
-            </li>
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-emerald-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              Inline editor & local history
-            </li>
+        <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col">
+          <span class="text-sm font-semibold text-indigo-500">Starter</span>
+          <div class="mt-2 mb-4"><span class="text-3xl font-bold">$19</span><span class="text-sm text-slate-500">/month</span></div>
+          <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 mb-6 flex-1">
+            <li>• 100 AI generations / month</li>
+            <li>• All 4 social formats</li>
+            <li>• Inline editing &amp; history</li>
           </ul>
-          <button onclick="document.getElementById('pricingModal').classList.add('hidden'); document.getElementById('pricingModal').classList.remove('flex');" class="w-full py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold text-slate-800 dark:text-white transition-colors">
-            Current Demo Plan
-          </button>
+          <a href="#" class="text-center w-full py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold transition">Choose Starter</a>
         </div>
 
-        <!-- Creator Tier -->
-        <div class="rounded-2xl border-2 border-indigo-600 bg-indigo-50/30 dark:bg-indigo-500/5 p-5 flex flex-col relative">
-          <span class="absolute -top-2.5 right-4 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-600 text-white uppercase tracking-wide">Popular</span>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white">Creator</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">For content teams & agencies</p>
-          <div class="my-4">
-            <span class="text-3xl font-extrabold text-slate-900 dark:text-white">$49</span>
-            <span class="text-sm text-slate-500 dark:text-slate-400">/mo</span>
-          </div>
-          <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-300 flex-1 mb-5">
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              Unlimited repurpose sessions
-            </li>
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              Custom brand voice profiles
-            </li>
-            <li class="flex items-center gap-2">
-              <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
-              Priority Gemini AI throughput
-            </li>
+        <div class="rounded-xl border-2 border-indigo-600 p-5 flex flex-col relative">
+          <span class="absolute -top-2.5 right-4 bg-indigo-600 text-white text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Popular</span>
+          <span class="text-sm font-semibold text-indigo-500">Creator</span>
+          <div class="mt-2 mb-4"><span class="text-3xl font-bold">$49</span><span class="text-sm text-slate-500">/month</span></div>
+          <ul class="text-sm text-slate-600 dark:text-slate-300 space-y-2 mb-6 flex-1">
+            <li>• 500 AI generations / month</li>
+            <li>• Priority generation speed</li>
+            <li>• Unlimited saved history</li>
           </ul>
-          <button onclick="document.getElementById('pricingModal').classList.add('hidden'); document.getElementById('pricingModal').classList.remove('flex');" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-semibold text-white transition-colors">
-            Start Free Trial
-          </button>
+          <a href="#" class="text-center w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">Choose Creator</a>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Application Logic -->
   <script>
-    // --- State Management ---
-    const HISTORY_KEY = 'repurpose_ai_history_v1';
-    const THEME_KEY = 'repurpose_ai_theme';
-
     const FORMAT_LABELS = {
       linkedin: 'LinkedIn Post',
-      twitter: 'X / Twitter Thread',
-      newsletter: 'Newsletter Blurb',
-      video: 'Short-Form Video Script'
+      x_thread: 'X Thread',
+      newsletter: 'Newsletter',
+      video_script: 'Video Script'
     };
 
-    const SAMPLE_DATA = {
-      title: 'Why Most Micro-SaaS Products Stall at $500 MRR',
-      audience: 'Indie hackers and SaaS founders',
-      tone: 'Bold & Contrarian',
-      content: `Over the last year I studied 40 small SaaS products stuck below $500 MRR. Almost none of them had a code problem. Almost all of them had a distribution and positioning problem.
+    const SAMPLE_TITLE = 'Why Most Micro-SaaS Products Stall at $500 MRR';
+    const SAMPLE_CONTENT = `Most solo founders build a great product, launch once on Product Hunt, and then wonder why growth stalls at $500 MRR. After studying dozens of profitable micro-SaaS businesses, three mistakes show up repeatedly:
 
-Here are the 3 biggest mistakes founders keep making:
-1. Building for "everyone." If your landing page says "AI productivity for teams," nobody feels like it was built for them. When you narrow down to "AI meeting notes for boutique recruiting agencies," conversion rates triple.
+1. Talking to everyone instead of one narrow niche. When your landing page says "AI productivity tool for teams," nobody feels like it was built for them. When it says "Automated weekly client reports for boutique recruiting agencies," conversion rates triple.
 2. Launching once on Product Hunt and waiting. Product Hunt is a 24-hour spike, not a growth engine. The founders who cross $5k MRR repurpose every single product update, customer lesson, and bug fix into daily content across LinkedIn, X, and short-form video.
-3. Pricing too low out of fear. Charging $9/mo means you need 555 paying customers just to hit $5k MRR. Charging $49/mo means you only need 102. Higher prices also attract better customers who churn less and give sharper feedback.
+3. Pricing too low out of fear. Charging $9/mo means you need 555 paying customers just to hit $5k MRR. Charging $49/mo means you only need 102. Higher prices also attract serious buyers who churn less.`;
 
-The takeaway? Stop adding a fourth feature to your dashboard. Spend the next two weeks talking to your niche, sharpening your one-sentence pitch, and turning one good idea a week into five pieces of content.`
+    const state = {
+      outputs: {},
+      activeFormat: null,
+      history: JSON.parse(localStorage.getItem('repurposeai_history') || '[]')
     };
 
-    let currentOutputs = {
-      linkedin: '',
-      twitter: '',
-      newsletter: '',
-      video: ''
+    const els = {
+      titleInput: document.getElementById('titleInput'),
+      sourceInput: document.getElementById('sourceInput'),
+      toneSelect: document.getElementById('toneSelect'),
+      audienceInput: document.getElementById('audienceInput'),
+      inputWordCount: document.getElementById('inputWordCount'),
+      errorBox: document.getElementById('errorBox'),
+      generateBtn: document.getElementById('generateBtn'),
+      generateBtnText: document.getElementById('generateBtnText'),
+      emptyState: document.getElementById('emptyState'),
+      resultsContainer: document.getElementById('resultsContainer'),
+      formatTabs: document.getElementById('formatTabs'),
+      outputTextarea: document.getElementById('outputTextarea'),
+      outputStats: document.getElementById('outputStats'),
+      copyBtn: document.getElementById('copyBtn'),
+      regenerateSingleBtn: document.getElementById('regenerateSingleBtn'),
+      historyCount: document.getElementById('historyCount'),
+      historyDrawer: document.getElementById('historyDrawer'),
+      historyList: document.getElementById('historyList'),
+      pricingModal: document.getElementById('pricingModal')
     };
-    let activeTab = 'linkedin';
-    let currentHistoryId = null;
 
-    // --- DOM References ---
-    const themeToggleBtn = document.getElementById('themeToggleBtn');
-    const contentTitle = document.getElementById('contentTitle');
-    const sourceContent = document.getElementById('sourceContent');
-    const sourceWordCount = document.getElementById('sourceWordCount');
-    const toneSelect = document.getElementById('toneSelect');
-    const audienceInput = document.getElementById('audienceInput');
-    const sampleContentBtn = document.getElementById('sampleContentBtn');
-    const generateBtn = document.getElementById('generateBtn');
-    const generateIcon = document.getElementById('generateIcon');
-    const generateSpinner = document.getElementById('generateSpinner');
-    const generateBtnText = document.getElementById('generateBtnText');
-    const errorBanner = document.getElementById('errorBanner');
-
-    const emptyState = document.getElementById('emptyState');
-    const loadingState = document.getElementById('loadingState');
-    const outputCard = document.getElementById('outputCard');
-    const outputTabs = document.querySelectorAll('.output-tab');
-    const activeFormatLabel = document.getElementById('activeFormatLabel');
-    const outputStats = document.getElementById('outputStats');
-    const outputEditor = document.getElementById('outputEditor');
-    const copyBtn = document.getElementById('copyBtn');
-    const copyBtnText = document.getElementById('copyBtnText');
-    const regenerateSingleBtn = document.getElementById('regenerateSingleBtn');
-    const regenIcon = document.getElementById('regenIcon');
-    const lastSavedHint = document.getElementById('lastSavedHint');
-
-    const openHistoryBtn = document.getElementById('openHistoryBtn');
-    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
-    const historyBackdrop = document.getElementById('historyBackdrop');
-    const historyDrawerOverlay = document.getElementById('historyDrawerOverlay');
-    const historyList = document.getElementById('historyList');
-    const historyCountBadge = document.getElementById('historyCountBadge');
-    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
-
-    const openPricingBtn = document.getElementById('openPricingBtn');
-    const closePricingBtn = document.getElementById('closePricingBtn');
-    const pricingBackdrop = document.getElementById('pricingBackdrop');
-    const pricingModal = document.getElementById('pricingModal');
-
-    // --- Theme Initialization ---
-    function initTheme() {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    }
-
-    themeToggleBtn.addEventListener('click', () => {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
-    });
-
-    // --- Helper Functions ---
     function countWords(text) {
-      const trimmed = (text || '').trim();
-      if (!trimmed) return 0;
-      return trimmed.split(/\s+/).length;
+      const trimmed = text.trim();
+      return trimmed ? trimmed.split(/\s+/).length : 0;
     }
 
-    function updateSourceWordCount() {
-      const words = countWords(sourceContent.value);
-      sourceWordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+    function updateInputCount() {
+      const words = countWords(els.sourceInput.value);
+      els.inputWordCount.textContent = `${words} word${words === 1 ? '' : 's'}`;
     }
 
     function updateOutputStats() {
-      const text = outputEditor.value || '';
+      const text = els.outputTextarea.value || '';
       const words = countWords(text);
       const chars = text.length;
-      outputStats.textContent = `${words} words • ${chars} chars`;
+      els.outputStats.textContent = `${words} word${words === 1 ? '' : 's'} · ${chars} character${chars === 1 ? '' : 's'}`;
     }
 
     function showError(msg) {
-      errorBanner.textContent = msg;
-      errorBanner.classList.remove('hidden');
+      els.errorBox.textContent = msg;
+      els.errorBox.classList.remove('hidden');
     }
 
     function hideError() {
-      errorBanner.classList.add('hidden');
-      errorBanner.textContent = '';
+      els.errorBox.classList.add('hidden');
     }
 
-    function getSelectedFormats() {
-      return Array.from(document.querySelectorAll('.format-checkbox:checked')).map(cb => cb.value);
+    function loadSample() {
+      els.titleInput.value = SAMPLE_TITLE;
+      els.sourceInput.value = SAMPLE_CONTENT;
+      els.audienceInput.value = 'Indie hackers and SaaS founders';
+      els.toneSelect.value = 'Bold & Contrarian';
+      updateInputCount();
+      hideError();
     }
 
-    function setActiveTab(tabKey) {
-      activeTab = tabKey;
-      outputTabs.forEach(tab => {
-        if (tab.dataset.tab === tabKey) {
-          tab.classList.add('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-          tab.classList.remove('border-transparent', 'text-slate-500', 'dark:text-slate-400');
-        } else {
-          tab.classList.remove('border-indigo-600', 'text-indigo-600', 'dark:text-indigo-400');
-          tab.classList.add('border-transparent', 'text-slate-500', 'dark:text-slate-400');
-        }
+    function renderTabs() {
+      els.formatTabs.innerHTML = '';
+      Object.keys(state.outputs).forEach((fmt) => {
+        const btn = document.createElement('button');
+        const active = fmt === state.activeFormat;
+        btn.type = 'button';
+        btn.textContent = FORMAT_LABELS[fmt] || fmt;
+        btn.className = `px-3.5 py-1.5 rounded-lg text-xs font-semibold transition ${
+          active
+            ? 'bg-indigo-600 text-white'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+        btn.onclick = () => {
+          state.activeFormat = fmt;
+          els.outputTextarea.value = state.outputs[fmt] || '';
+          updateOutputStats();
+          renderTabs();
+        };
+        els.formatTabs.appendChild(btn);
       });
-      activeFormatLabel.textContent = FORMAT_LABELS[tabKey];
-      outputEditor.value = currentOutputs[tabKey] || '';
-      updateOutputStats();
     }
 
-    function showOutputPanel() {
-      emptyState.classList.add('hidden');
-      loadingState.classList.add('hidden');
-      loadingState.classList.remove('flex');
-      outputCard.classList.remove('hidden');
-      outputCard.classList.add('flex');
-    }
+    async function callGenerateAPI(format) {
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: els.titleInput.value.trim(),
+          content: els.sourceInput.value.trim(),
+          tone: els.toneSelect.value,
+          audience: els.audienceInput.value.trim(),
+          format
+        })
+      });
 
-    function showLoadingPanel() {
-      emptyState.classList.add('hidden');
-      outputCard.classList.add('hidden');
-      outputCard.classList.remove('flex');
-      loadingState.classList.remove('hidden');
-      loadingState.classList.add('flex');
-    }
-
-    // --- Gemini API Call with Exponential Backoff ---
-    async function callGeminiAPI(prompt, responseSchema = null) {
-      const apiKey = ""; // Runtime-provided API key
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-
-      const payload = {
-        contents: [{ parts: [{ text: prompt }] }],
-        systemInstruction: {
-          parts: [{
-            text: "You are RepurposeAI, an elite content strategist and ghostwriter. Transform long-form content into high-converting, platform-native social media posts without fluff or robotic clichés."
-          }]
-        }
-      };
-
-      if (responseSchema) {
-        payload.generationConfig = {
-          responseMimeType: "application/json",
-          responseSchema
-        };
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || `Request failed (${response.status})`);
       }
-
-      const maxRetries = 3;
-      let delay = 1000;
-
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          const response = await fetch(apiUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-
-          if (!response.ok) {
-            if (response.status === 429 || response.status >= 500) {
-              throw new Error(`HTTP ${response.status}`);
-            }
-            const errText = await response.text();
-            throw new Error(`API Error (${response.status}): ${errText}`);
-          }
-
-          const result = await response.json();
-          const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error("Empty response received from Gemini API.");
-          return text;
-        } catch (err) {
-          if (attempt === maxRetries) throw err;
-          await new Promise(res => setTimeout(res, delay));
-          delay *= 2;
-        }
-      }
+      return data.result || '';
     }
 
-    // --- Prompt Builders ---
-    function getFormatInstruction(format) {
-      switch (format) {
-        case 'linkedin':
-          return "LinkedIn Post: Start with a strong 1-2 line scroll-stopping hook, follow with concise bullet points or short scannable paragraphs delivering the core insights, and end with a clear engaging call-to-action question. No hashtags spam (max 3 relevant hashtags).";
-        case 'twitter':
-          return "X / Twitter Thread: A punchy 5-tweet thread. Number each tweet clearly (e.g., 1/5, 2/5, ... 5/5). Keep every tweet concise, under 280 characters, with high readability and a strong takeaway/CTA in tweet 5.";
-        case 'newsletter':
-          return "Newsletter Blurb: Include a catchy Subject Line, an engaging 2-3 sentence summary, 3 crisp bulleted Key Takeaways, and a short sign-off/link CTA.";
-        case 'video':
-          return "Short-Form Video Script (30-60s TikTok/Reels/Shorts): Include a [0-3s HOOK], 3 quick talking points with brief [Visual Cue] directions in brackets, and a punchy [CTA] ending.";
-        default:
-          return "";
-      }
-    }
-
-    // --- Main Generation Handler ---
-    async function generateAllSelected() {
+    async function generateAll() {
       hideError();
-      const content = sourceContent.value.trim();
-      const title = contentTitle.value.trim();
-      const tone = toneSelect.value;
-      const audience = audienceInput.value.trim() || 'general digital audience';
-      const selected = getSelectedFormats();
-
+      const content = els.sourceInput.value.trim();
       if (!content) {
-        showError('Please paste some source content—or click "Try Sample Content" to test it.');
-        sourceContent.focus();
-        return;
-      }
-      if (selected.length === 0) {
-        showError('Please select at least one output format.');
+        showError('Please paste some long-form content or click "Try Sample Content".');
         return;
       }
 
-      // Update button loading UI
-      generateBtn.disabled = true;
-      generateIcon.classList.add('hidden');
-      generateSpinner.classList.remove('hidden');
-      generateBtnText.textContent = 'Generating...';
-      showLoadingPanel();
+      const selectedFormats = Array.from(document.querySelectorAll('.format-checkbox:checked')).map((el) => el.value);
+      if (selectedFormats.length === 0) {
+        showError('Select at least one output format.');
+        return;
+      }
 
-      const formatInstructions = selected.map(f => `- ${f}: ${getFormatInstruction(f)}`).join('\n');
-      const properties = {};
-      selected.forEach(f => { properties[f] = { type: "STRING" }; });
-
-      const schema = {
-        type: "OBJECT",
-        properties,
-        required: selected
-      };
-
-      const prompt = `Repurpose the following long-form content for the target audience and tone specified.
-
-Title/Topic: ${title || 'Untitled'}
-Tone: ${tone}
-Target Audience: ${audience}
-
-Generate ONLY these formats:
-${formatInstructions}
-
-Source Content:
-"""
-${content}
-"""`;
+      els.generateBtn.disabled = true;
+      els.generateBtnText.textContent = 'Generating...';
 
       try {
-        const rawJson = await callGeminiAPI(prompt, schema);
-        const parsed = JSON.parse(rawJson);
+        const newOutputs = {};
+        for (const fmt of selectedFormats) {
+          newOutputs[fmt] = await callGenerateAPI(fmt);
+        }
 
-        currentOutputs = {
-          linkedin: parsed.linkedin || '',
-          twitter: parsed.twitter || '',
-          newsletter: parsed.newsletter || '',
-          video: parsed.video || ''
-        };
-
-        // Switch to first selected format tab
-        const firstTab = selected.includes(activeTab) ? activeTab : selected[0];
-        setActiveTab(firstTab);
-        showOutputPanel();
-
-        // Save session to localStorage history
-        saveToHistory({
-          id: Date.now().toString(),
-          timestamp: new Date().toISOString(),
-          title: title || content.slice(0, 48).trim() + (content.length > 48 ? '...' : ''),
-          tone,
-          audience,
-          source: content,
-          outputs: { ...currentOutputs }
-        });
-
-        lastSavedHint.classList.remove('hidden');
-        setTimeout(() => lastSavedHint.classList.add('hidden'), 2500);
-      } catch (err) {
-        console.error(err);
-        showError('Could not generate content right now. Please try again.');
-        emptyState.classList.remove('hidden');
-        loadingState.classList.add('hidden');
-        loadingState.classList.remove('flex');
-      } finally {
-        generateBtn.disabled = false;
-        generateIcon.classList.remove('hidden');
-        generateSpinner.classList.add('hidden');
-        generateBtnText.textContent = 'Generate Content';
-      }
-    }
-
-    // --- Single Format Regeneration ---
-    async function regenerateSingleFormat() {
-      hideError();
-      const content = sourceContent.value.trim();
-      if (!content) {
-        showError('Source content is empty. Paste your content first to regenerate this format.');
-        return;
-      }
-
-      const title = contentTitle.value.trim();
-      const tone = toneSelect.value;
-      const audience = audienceInput.value.trim() || 'general digital audience';
-      const format = activeTab;
-
-      regenerateSingleBtn.disabled = true;
-      regenIcon.classList.add('animate-spin');
-
-      const prompt = `Repurpose the following content into a fresh, alternative version of the requested format. Return ONLY the final post text with no preamble.
-
-Title/Topic: ${title || 'Untitled'}
-Tone: ${tone}
-Target Audience: ${audience}
-Format Requirement: ${getFormatInstruction(format)}
-
-Source Content:
-"""
-${content}
-"""`;
-
-      try {
-        const resultText = await callGeminiAPI(prompt);
-        currentOutputs[format] = resultText.trim();
-        outputEditor.value = currentOutputs[format];
+        state.outputs = newOutputs;
+        state.activeFormat = selectedFormats[0];
+        els.emptyState.classList.add('hidden');
+        els.resultsContainer.classList.remove('hidden');
+        els.outputTextarea.value = state.outputs[state.activeFormat];
         updateOutputStats();
+        renderTabs();
 
-        if (currentHistoryId) {
-          updateHistoryEntry(currentHistoryId, currentOutputs);
-        }
+        saveToHistory({
+          id: Date.now(),
+          title: els.titleInput.value.trim() || content.slice(0, 48) + '...',
+          createdAt: new Date().toLocaleString(),
+          outputs: newOutputs
+        });
       } catch (err) {
-        console.error(err);
-        showError(`Failed to regenerate ${FORMAT_LABELS[format]}. Please try again.`);
+        showError(err.message || 'Could not generate content right now. Please try again.');
       } finally {
-        regenerateSingleBtn.disabled = false;
-        regenIcon.classList.remove('animate-spin');
+        els.generateBtn.disabled = false;
+        els.generateBtnText.textContent = 'Generate Content';
       }
     }
 
-    // --- Clipboard Copy (iframe-safe) ---
-    function copyOutputToClipboard() {
-      const text = outputEditor.value;
-      if (!text) return;
-
-      const tempTextArea = document.createElement('textarea');
-      tempTextArea.value = text;
-      tempTextArea.style.position = 'fixed';
-      tempTextArea.style.left = '-9999px';
-      document.body.appendChild(tempTextArea);
-      tempTextArea.select();
+    async function regenerateActive() {
+      if (!state.activeFormat) return;
+      hideError();
+      els.regenerateSingleBtn.disabled = true;
+      els.regenerateSingleBtn.textContent = 'Regenerating...';
       try {
-        document.execCommand('copy');
-        copyBtnText.textContent = 'Copied!';
-        copyBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
-        copyBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-        setTimeout(() => {
-          copyBtnText.textContent = 'Copy to Clipboard';
-          copyBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
-          copyBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-        }, 1800);
+        const text = await callGenerateAPI(state.activeFormat);
+        state.outputs[state.activeFormat] = text;
+        els.outputTextarea.value = text;
+        updateOutputStats();
       } catch (err) {
-        console.error('Copy failed:', err);
+        showError(err.message || 'Could not regenerate this format.');
       } finally {
-        document.body.removeChild(tempTextArea);
-      }
-    }
-
-    // --- History Persistence (localStorage) ---
-    function loadHistory() {
-      try {
-        return JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
-      } catch {
-        return [];
+        els.regenerateSingleBtn.disabled = false;
+        els.regenerateSingleBtn.textContent = 'Regenerate This Format';
       }
     }
 
     function saveToHistory(entry) {
-      const history = loadHistory();
-      history.unshift(entry);
-      // Keep last 25 sessions
-      const trimmed = history.slice(0, 25);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
-      currentHistoryId = entry.id;
+      state.history.unshift(entry);
+      if (state.history.length > 20) state.history = state.history.slice(0, 20);
+      localStorage.setItem('repurposeai_history', JSON.stringify(state.history));
       renderHistory();
-    }
-
-    function updateHistoryEntry(id, outputs) {
-      const history = loadHistory();
-      const idx = history.findIndex(item => item.id === id);
-      if (idx !== -1) {
-        history[idx].outputs = { ...outputs };
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
-      }
     }
 
     function renderHistory() {
-      const history = loadHistory();
-      historyCountBadge.textContent = history.length;
-
-      if (history.length === 0) {
-        historyList.innerHTML = `
-          <div class="text-center py-12 px-4">
-            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No history yet</p>
-            <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Your recent repurpose sessions will be saved here automatically.</p>
-          </div>`;
+      els.historyCount.textContent = state.history.length;
+      els.historyList.innerHTML = '';
+      if (state.history.length === 0) {
+        els.historyList.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">No saved generations yet.</p>';
         return;
       }
-
-      historyList.innerHTML = history.map(item => {
-        const dateStr = new Date(item.timestamp).toLocaleString(undefined, {
-          month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-        });
-        return `
-          <button type="button" data-id="${item.id}" class="history-item w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 bg-slate-50/70 dark:bg-slate-950/60 hover:bg-white dark:hover:bg-slate-900 transition-all">
-            <div class="flex items-start justify-between gap-2 mb-1">
-              <span class="text-sm font-semibold text-slate-900 dark:text-white line-clamp-1">${escapeHtml(item.title)}</span>
-              <span class="text-[10px] text-slate-400 whitespace-nowrap shrink-0">${dateStr}</span>
-            </div>
-            <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-              <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-medium">${escapeHtml(item.tone)}</span>
-              <span class="truncate">${escapeHtml(item.audience)}</span>
-            </div>
-          </button>`;
-      }).join('');
-
-      document.querySelectorAll('.history-item').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const item = loadHistory().find(h => h.id === btn.dataset.id);
-          if (!item) return;
-          currentHistoryId = item.id;
-          contentTitle.value = item.title;
-          sourceContent.value = item.source;
-          toneSelect.value = item.tone;
-          audienceInput.value = item.audience;
-          updateSourceWordCount();
-          currentOutputs = { ...item.outputs };
-          setActiveTab(activeTab);
-          showOutputPanel();
-          closeHistory();
-        });
+      state.history.forEach((item) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'w-full text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500/50 bg-slate-50 dark:bg-slate-950 transition';
+        card.innerHTML = `<div class="text-sm font-medium truncate">${item.title}</div><div class="text-xs text-slate-500 mt-1">${item.createdAt}</div>`;
+        card.onclick = () => {
+          state.outputs = { ...item.outputs };
+          state.activeFormat = Object.keys(state.outputs)[0];
+          els.emptyState.classList.add('hidden');
+          els.resultsContainer.classList.remove('hidden');
+          els.outputTextarea.value = state.outputs[state.activeFormat] || '';
+          updateOutputStats();
+          renderTabs();
+          els.historyDrawer.classList.add('hidden');
+        };
+        els.historyList.appendChild(card);
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
-    }
-
-    function openHistory() {
-      renderHistory();
-      historyDrawerOverlay.classList.remove('hidden');
-    }
-
-    function closeHistory() {
-      historyDrawerOverlay.classList.add('hidden');
-    }
-
-    // --- Pricing Modal Helpers ---
-    function openPricing() {
-      pricingModal.classList.remove('hidden');
-      pricingModal.classList.add('flex');
-    }
-
-    function closePricing() {
-      pricingModal.classList.add('hidden');
-      pricingModal.classList.remove('flex');
-    }
-
-    // --- Event Listeners ---
-    sampleContentBtn.addEventListener('click', () => {
-      contentTitle.value = SAMPLE_DATA.title;
-      sourceContent.value = SAMPLE_DATA.content;
-      toneSelect.value = SAMPLE_DATA.tone;
-      audienceInput.value = SAMPLE_DATA.audience;
-      updateSourceWordCount();
-      hideError();
-    });
-
-    sourceContent.addEventListener('input', updateSourceWordCount);
-    generateBtn.addEventListener('click', generateAllSelected);
-    regenerateSingleBtn.addEventListener('click', regenerateSingleFormat);
-    copyBtn.addEventListener('click', copyOutputToClipboard);
-
-    outputEditor.addEventListener('input', () => {
-      currentOutputs[activeTab] = outputEditor.value;
+    // Event Listeners
+    els.sourceInput.addEventListener('input', updateInputCount);
+    els.outputTextarea.addEventListener('input', () => {
+      if (state.activeFormat) state.outputs[state.activeFormat] = els.outputTextarea.value;
       updateOutputStats();
-      if (currentHistoryId) {
-        updateHistoryEntry(currentHistoryId, currentOutputs);
-      }
+    });
+    document.getElementById('sampleBtn').addEventListener('click', loadSample);
+    document.getElementById('emptySampleBtn').addEventListener('click', loadSample);
+    els.generateBtn.addEventListener('click', generateAll);
+    els.regenerateSingleBtn.addEventListener('click', regenerateActive);
+
+    els.copyBtn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(els.outputTextarea.value || '');
+      const old = els.copyBtn.textContent;
+      els.copyBtn.textContent = 'Copied!';
+      setTimeout(() => (els.copyBtn.textContent = old), 1500);
     });
 
-    outputTabs.forEach(tab => {
-      tab.addEventListener('click', () => setActiveTab(tab.dataset.tab));
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
     });
 
-    openHistoryBtn.addEventListener('click', openHistory);
-    closeHistoryBtn.addEventListener('click', closeHistory);
-    historyBackdrop.addEventListener('click', closeHistory);
-    clearHistoryBtn.addEventListener('click', () => {
-      localStorage.removeItem(HISTORY_KEY);
-      currentHistoryId = null;
+    document.getElementById('openHistoryBtn').addEventListener('click', () => els.historyDrawer.classList.remove('hidden'));
+    document.getElementById('closeHistoryBtn').addEventListener('click', () => els.historyDrawer.classList.add('hidden'));
+    document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+      state.history = [];
+      localStorage.removeItem('repurposeai_history');
       renderHistory();
     });
 
-    openPricingBtn.addEventListener('click', openPricing);
-    closePricingBtn.addEventListener('click', closePricing);
-    pricingBackdrop.addEventListener('click', closePricing);
+    document.getElementById('openPricingBtn').addEventListener('click', () => els.pricingModal.classList.remove('hidden'));
+    document.getElementById('closePricingBtn').addEventListener('click', () => els.pricingModal.classList.add('hidden'));
 
-    // Close drawers/modals with Escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeHistory();
-        closePricing();
-      }
-    });
-
-    // --- Initialize App ---
-    initTheme();
-    updateSourceWordCount();
     renderHistory();
+    updateInputCount();
   </script>
 </body>
 </html>
