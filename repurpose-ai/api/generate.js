@@ -17,7 +17,15 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Server missing GEMINI_API_KEY environment variable.' });
   }
 
-  const { title, content, tone, audience, format, prompt: rawPrompt } = req.body || {};
+  const {
+    title,
+    content,
+    tone,
+    audience,
+    format,
+    model: requestedModel,
+    prompt: rawPrompt
+  } = req.body || {};
 
   if (!rawPrompt && !content) {
     return res.status(400).json({ error: 'Content or prompt is required.' });
@@ -46,8 +54,13 @@ ${content}
 
 Output ONLY the final ready-to-publish text. Do not include introductory chatter.`;
 
-  // Try gemini-3.8-flash first, automatically fall back to gemini-3.5-flash-lite on 503/429
-  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  // Allow only approved models; try selected model first, then auto-fallback on 503/429
+  const ALLOWED_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const primaryModel = ALLOWED_MODELS.includes(requestedModel)
+    ? requestedModel
+    : 'gemini-3.8-flash';
+  const MODELS = [primaryModel, ...ALLOWED_MODELS.filter((m) => m !== primaryModel)];
+
   let lastError = 'All models are currently experiencing high demand. Please try again.';
   let generatedText = null;
 
