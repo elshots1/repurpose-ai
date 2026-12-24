@@ -1,66 +1,93 @@
-// api/generate.js
 export default async function handler(req, res) {
+  // Handle CORS preflight
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { content, tone, audience, format, title } = req.body;
-
-  if (!content || !format) {
-    return res.status(400).json({ error: 'Content and format are required.' });
-  }
-
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(500).json({ error: 'Server missing GEMINI_API_KEY.' });
+    return res.status(500).json({ error: 'Server missing GEMINI_API_KEY environment variable.' });
   }
 
-  const formatPrompts = {
-    linkedin: 'Write an engaging LinkedIn post with a strong hook, short scannable paragraphs, bullet points, and a call-to-action question at the end.',
-    x_thread: 'Write a viral X (Twitter) thread of 5-7 numbered tweets. Each tweet must be under 280 characters. Tweet 1 must be a scroll-stopping hook.',
-    newsletter: 'Write a concise, value-packed newsletter section with a catchy subject line, brief intro, 3 key takeaways, and a closing line.',
-    video_script: 'Write a 60-second short-form video script (Reels/TikTok/Shorts) formatted with [HOOK], [BODY], and [CTA] sections plus brief visual cues.'
+  const { title, content, tone, audience, format, prompt: rawPrompt } = req.body || {};
+
+  if (!rawPrompt && !content) {
+    return res.status(400).json({ error: 'Content or prompt is required.' });
+  }
+
+  const formatInstructions = {
+    linkedin: 'Write a high-converting LinkedIn post with a strong hook, short scannable paragraphs, clear takeaways, and a subtle engagement question at the end. No markdown headers.',
+    x_thread: 'Write an engaging X (Twitter) thread of 5 to 7 numbered tweets (1/..., 2/..., etc.). Keep each tweet concise and punchy under 280 characters.',
+    newsletter: 'Write a crisp, high-value newsletter blurb with a compelling subject line, 2–3 tight paragraphs, and a clear takeaway.',
+    video_script: 'Write a 45–60 second short-form video script (Reels/TikTok/Shorts) formatted with [HOOK], [BODY], and [CTA] cues.'
   };
 
-  const prompt = `
-You are an expert content strategist and ghostwriter.
-Transform the following source content into a ${format} piece.
+  const finalPrompt = rawPrompt || `You are an expert content repurposing strategist.
 
-Instructions:
-${formatPrompts[format] || 'Repurpose this content clearly and engagingly.'}
-- Tone: ${tone || 'Professional & insightful'}
-- Target Audience: ${audience || 'Founders, creators, and professionals'}
-${title ? `- Title/Topic: ${title}` : ''}
+Transform the following long-form content into a ${format || 'social media post'}.
+
+Format Instructions:
+${formatInstructions[format] || 'Write a compelling, ready-to-publish social media post.'}
+
+Topic / Title: ${title || 'Not specified'}
+Voice & Tone: ${tone || 'Professional & Insightful'}
+Target Audience: ${audience || 'General audience'}
 
 Source Content:
-"""
 ${content}
-"""
-Return ONLY the finished content with no introductory meta-commentary.
-  `.trim();
 
-  try {
-   const response = await fetch(
-  `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${apiKey}`,
-  {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.7 }
-    })
-  }
-);
+Output ONLY the final ready-to-publish text. Do not include introductory chatter.`;
 
-    const data = await response.json();
+  // Try gemini-3.8-flash first, automatically fall back to gemini-3.5-flash-lite on 503/429
+  const MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  let lastError = 'All models are currently experiencing high demand. Please try again.';
+  let generatedText = null;
 
-    if (!response.ok) {
-      return res.status(response.status).json({ error: data.error?.message || 'Gemini API error' });
+  for (const model of MODELS) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: finalPrompt }] }],
+            generationConfig: {
+              temperature: 0.7
+            }
+          })
+        }
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (response.ok) {
+        generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        break;
+      }
+
+      lastError = data.error?.message || `API error (${response.status})`;
+
+      // Fall back to the next model only on temporary overload or rate limits
+      if (response.status !== 503 && response.status !== 429) {
+        break;
+      }
+    } catch (err) {
+      lastError = err.message || 'Network error calling Gemini API.';
     }
-
-    const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    return res.status(200).json({ result: generatedText });
-  } catch (err) {
-    return res.status(500).json({ error: 'Internal server error', details: err.message });
   }
+
+  if (generatedText === null) {
+    return res.status(503).json({ error: lastError });
+  }
+
+  return res.status(200).json({ result: generatedText });
 }
